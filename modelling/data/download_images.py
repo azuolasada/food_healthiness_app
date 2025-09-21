@@ -21,12 +21,14 @@ def download_image(name: int, url: str):
 def run_scraper():
     url_df = pd.read_csv("image_urls.csv")
     files = [int(f.stem) for f in OUT_DIR.iterdir() if f.is_file()]
+
+    # Download only missing images
     missing_df = url_df[~url_df.index.isin(files)].copy()
 
     with tqdm(total=len(missing_df), desc="Downloading images", unit="img") as pbar:
-        with ThreadPoolExecutor(max_workers=80) as executor:
+        with ThreadPoolExecutor(max_workers=40) as executor:
             for row in missing_df.itertuples(index=True):
-                fut = executor.submit(download_image, row.Index, row.image_small_url)
+                fut = executor.submit(download_image, row.Index, row.image_url)
                 fut.add_done_callback(lambda _f, p=pbar: p.update(1))
 
 run_scraper()
